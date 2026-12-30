@@ -1,0 +1,10 @@
+{
+  "name": "Anonymous",
+  "logo": "/anonymous.jpg",
+  "phone": "",
+  "rates": [
+    {"group":"PS5","base":1000,"step":50,"extra":500},
+    {"group":"PS3 / Xbox 360","base":800,"step":0,"extra":0},
+    {"group":"PC / Switch / PS4","step":20,"extra":100}
+  ]
+}

@@ -1,0 +1,62 @@
+backend:
+  name: github
+  repo: tu-usuario/catalogo-web
+  branch: main
+media_folder: public
+public_folder: /
+locale: es
+collections:
+  - name: juegos
+    label: Juegos
+    label_singular: Juego
+    folder: contenido/juegos
+    create: true
+    format: json
+    extension: json
+    slug: '{{slug}}-{{platform}}'
+    summary: '{{title}} · {{platform}}'
+    fields:
+      - {label: Nombre, name: title, widget: string}
+      - {label: Plataforma, name: platform, widget: select, options: [PS5, PS4, PS3, Xbox 360, PC, Switch, Por confirmar], default: PS5}
+      - {label: Género, name: genre, widget: string}
+      - {label: Tamaño en GB, name: gb, widget: number, value_type: float, min: 0.001, step: 0.001, required: false}
+      - {label: Portada, name: cover, widget: image}
+      - {label: Descripción, name: description, widget: text, required: false}
+      - {label: Precio manual en CUP, name: price, widget: number, min: 0, required: false, hint: Vacío para aplicar la tarifa automática.}
+      - {label: Precio o plataforma por confirmar, name: review, widget: boolean, default: false, required: false}
+      - {label: Ocultar del catálogo, name: hidden, widget: boolean, default: false, required: false}
+      - {label: Orden en Recomendados, name: rank, widget: number, min: 1, required: false}
+      - {label: Orden en portada principal, name: feature, widget: number, min: 1, required: false}
+      - {label: Imagen panorámica, name: banner, widget: image, required: false}
+      - {label: Logotipo del juego, name: wordmark, widget: image, required: false}
+      - {label: Estudio, name: developer, widget: string, required: false}
+      - {label: Distribuidora, name: publisher, widget: string, required: false}
+      - {label: Año en PS5, name: ps5Year, widget: number, required: false}
+      - {label: Fuente, name: source, widget: string, required: false}
+      - {label: ID de IGDB, name: igdb, widget: number, required: false}
+      - {label: Enlace de IGDB, name: igdbUrl, widget: string, required: false}
+      - {label: Año original, name: year, widget: number, required: false}
+      - {label: Usuarios de IGDB sobre 100, name: rating, widget: number, min: 0, max: 100, required: false}
+      - {label: Modos de juego, name: modes, widget: string, required: false}
+      - {label: Media de usuarios y crítica sobre 100, name: totalRating, widget: number, min: 0, max: 100, required: false}
+      - {label: Descripción de IGDB, name: summary, widget: text, required: false}
+  - name: opciones
+    label: Configuración
+    files:
+      - name: tienda
+        label: Tienda y tarifas
+        file: contenido/tienda.json
+        format: json
+        fields:
+          - {label: Nombre, name: name, widget: string}
+          - {label: Logo, name: logo, widget: image}
+          - {label: WhatsApp con código de país, name: phone, widget: string, required: false, hint: Dejar vacío para elegir destinatario al compartir.}
+          - label: Tarifas por juego
+            name: rates
+            widget: list
+            summary: '{{fields.group}}'
+            fields:
+              - {label: Plataformas, name: group, widget: string, hint: "Separar con espacio / espacio."}
+              - {label: Precio inicial en CUP, name: base, widget: number, min: 0, required: false}
+              - {label: GB por tramo, name: step, widget: number, min: 0}
+              - {label: Aumento en CUP, name: extra, widget: number, min: 0, hint: Cero para un precio fijo.}

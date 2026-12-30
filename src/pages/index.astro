@@ -1,0 +1,116 @@
+---
+import {Icon} from 'astro-icon/components'
+const icons={cart:'shopping-cart',left:'chevron-left',right:'chevron-right',down:'chevron-down',search:'search',info:'info',disk:'hard-drive',plus:'plus',check:'check',x:'x',heart:'heart',copy:'copy',chat:'message-circle'}
+import { games,store,featured } from '../lib/catalogo.ts'
+import { money, size } from '../lib/precio.ts'
+import { reviewFor } from '../lib/resena.ts'
+import '../styles/catalogo.css'
+const first=featured[0]
+---
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="theme-color" content="#0a0a0d"/>
+  <title>{store.name} | Catálogo de videojuegos</title>
+  <meta name="description" content="Explora los juegos de Anonymous por género y plataforma. Arma tu selección, calcula el espacio y el precio en CUP y pide por WhatsApp."/>
+  <link rel="icon" href={store.logo}/>
+</head>
+<body>
+  <template id="icon-star"><Icon is:inline name="lucide:star" size={14} aria-hidden="true"/></template>
+  {Object.entries(icons).map(([key,name])=><template id={'icon-'+key}><Icon is:inline name={'lucide:'+name} size={21} aria-hidden="true"/></template>)}
+  <header>
+    <button class="brand" data-view="inicio"><span><img src={store.logo} alt=""/></span>{store.name}</button>
+    <nav aria-label="Principal">
+      <button data-view="inicio" class="active">Inicio</button>
+      <button data-view="catalogo">Catálogo</button>
+      <button id="genres" aria-haspopup="true" aria-expanded="false">Géneros <Icon is:inline name={"lucide:"+icons.down} size={21} aria-hidden="true"/></button>
+      <button data-view="lista">Mi lista</button>
+    </nav>
+    <div class="utilities">
+      <button id="search" aria-label="Buscar juegos"><Icon is:inline name={"lucide:"+icons.search} size={21} aria-hidden="true"/></button>
+      <button id="basket"><Icon is:inline name={"lucide:"+icons.cart} size={21} aria-hidden="true"/><span class="sr-only min-[851px]:not-sr-only">Carrito</span><b id="count" aria-live="polite">0</b></button>
+    </div>
+    <div hidden id="menu"></div>
+  </header>
+  <main>
+    <div id="home">
+      {first && <section id="hero" aria-label="Juegos destacados" aria-roledescription="carrusel">
+        <img id="scene" src={first.banner} alt="" fetchpriority="high"/>
+        <div class="story">
+          <h1 aria-live="polite"><img id="wordmark" src={first.wordmark} hidden={!first.wordmark} alt={first.title}/><span id="headline" hidden={!!first.wordmark}>{first.title}</span></h1>
+          <div class="meta"><strong id="platform">{first.platform}</strong><span id="genre">{first.genre}</span><span class="storage"><Icon is:inline name={"lucide:"+icons.disk} size={21} aria-hidden="true"/><span id="weight">{size(first.gb)}</span></span><b id="price">{money(first.cost)}</b></div>
+          <p id="summary">{reviewFor(first).description}</p>
+          <div class="actions">
+            <button class="btn primary" id="buy" data-add={first.id}><Icon is:inline name={"lucide:"+icons.cart} size={21} aria-hidden="true"/>Añadir al carrito</button>
+            <button class="btn secondary" id="details" data-info={first.id}><Icon is:inline name={"lucide:"+icons.info} size={21} aria-hidden="true"/>Más información</button>
+          </div>
+        </div>
+        {featured.length>1 && <div class="pager">
+          <button aria-label="Juego anterior" data-step="-1"><Icon is:inline name={"lucide:"+icons.left} size={21} aria-hidden="true"/></button>
+          {featured.map((game,index)=><button class="dot" aria-current={index===0?'true':'false'} aria-label={game.title} data-slide={index}></button>)}
+          <button aria-label="Juego siguiente" data-step="1"><Icon is:inline name={"lucide:"+icons.right} size={21} aria-hidden="true"/></button>
+        </div>}
+      </section>}
+      <div id="shelves"></div>
+    </div>
+    <section id="browse" hidden>
+      <div class="flex items-center justify-between gap-2">
+        <h1 id="section-title">Catálogo</h1>
+        <button type="button" id="clear-filters"><Icon name="lucide:rotate-ccw" size={16} aria-hidden="true"/>Limpiar filtros</button>
+      </div>
+      <search aria-label="Filtrar juegos">
+        <form class="filters" id="filters" method="get" action="/" novalidate>
+          <label class="input search-box">
+            <Icon is:inline name={"lucide:"+icons.search} size={20} aria-hidden="true"/>
+            <input type="search" name="query" placeholder="Buscar juegos..." aria-label="Buscar por título" id="query"/>
+          </label>
+          <label>Consola
+            <select class="select" id="system" name="system"><option value="">Todas</option></select>
+          </label>
+          <label>Categoría
+            <select class="select" id="category" name="category"><option value="">Todas</option></select>
+          </label>
+          {[
+            {field:'cost', label:'Precio (CUP)', mode:'numeric'},
+            {field:'gb', label:'Peso (GB)', mode:'decimal'},
+          ].map(({field,label,mode})=>(
+            <fieldset>
+              <legend>{label}</legend>
+              <div class="bounds">
+                {['min','max'].map((end)=>(
+                  <input type="text" class="input" name={field+end} id={field+end}
+                    inputmode={mode as 'numeric'|'decimal'} maxlength="15" autocomplete="off"
+                    placeholder={end==='min'?'Mín.':'Máx.'}
+                    aria-label={label+' '+(end==='min'?'mínimo':'máximo')}
+                    aria-describedby="filter-error"/>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </form>
+      </search>
+      <p id="filter-error" role="alert"></p>
+      <div class="results-head">
+        <p id="matches" role="status"></p>
+        <label class="sort-label"><Icon name="lucide:arrow-up-down" size={16} aria-hidden="true"/>
+          <select id="order" aria-label="Ordenar">
+            <option value="title">Nombre A–Z</option>
+            <option value="cost">Menor precio</option><option value="-cost">Mayor precio</option>
+            <option value="gb">Menor peso</option><option value="-gb">Mayor peso</option>
+          </select>
+        </label>
+      </div>
+      <div id="grid"></div>
+      <button id="more" class="btn secondary">Mostrar más</button>
+    </section>
+  </main>
+  <footer>{store.name} · Catálogo digital <button data-view="catalogo">Todos los juegos</button></footer>
+  <dialog id="detail" aria-labelledby="game-title"></dialog>
+  <dialog id="cart" aria-labelledby="cart-title"></dialog>
+  <div id="notice" role="status"></div>
+  <script type="application/json" id="data" set:html={JSON.stringify({games,phone:store.phone,name:store.name}).replaceAll('<','\\u003c')}></script>
+  <script>import '../lib/app.ts'</script>
+</body>
+</html>
