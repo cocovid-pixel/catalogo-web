@@ -1,6 +1,6 @@
 backend:
   name: github
-  repo: tu-usuario/catalogo-web
+  repo: cocovid-pixel/catalogo-web
   branch: main
 media_folder: public
 public_folder: /

@@ -61,7 +61,7 @@ const first=featured[0]
         <button type="button" id="clear-filters"><Icon name="lucide:rotate-ccw" size={16} aria-hidden="true"/>Limpiar filtros</button>
       </div>
       <search aria-label="Filtrar juegos">
-        <form class="filters" id="filters" method="get" action="/" novalidate>
+        <form class="filters" id="filters" method="get" action={import.meta.env.BASE_URL} novalidate>
           <label class="input search-box">
             <Icon is:inline name={"lucide:"+icons.search} size={20} aria-hidden="true"/>
             <input type="search" name="query" placeholder="Buscar juegos..." aria-label="Buscar por título" id="query"/>

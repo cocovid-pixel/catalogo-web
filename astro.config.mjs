@@ -8,6 +8,8 @@ cpSync('node_modules/@sveltia/cms/dist', 'public/admin/cms', {
   filter: (path) => !path.endsWith('.map') && !path.endsWith('.mjs'),
 })
 export default defineConfig({
+  site: process.env.SITE || 'https://cocovid-pixel.github.io',
+  base: process.env.BASE_PATH || '/',
   integrations: [icon()],
   vite: {
     plugins: [
